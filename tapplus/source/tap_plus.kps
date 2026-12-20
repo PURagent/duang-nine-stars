@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package>
+  <System>
+    <KeymanDeveloperVersion>18.0.255.0</KeymanDeveloperVersion>
+    <FileVersion>7.0</FileVersion>
+  </System>
+  <Options>
+    <WelcomeFile>welcome.htm</WelcomeFile>
+    <FollowKeyboardVersion/>
+  </Options>
+  <Info>
+    <Name URL="">แตะพลัส</Name>
+    <Description URL="">เพิ่มคำลัด เลือกตัวเลขเอง และพิมพ์ในสองครั้ง</Description>
+  </Info>
+  <Files>
+    <File><Name>../build/tap_plus.js</Name><Description>Thai touch keyboard</Description></File>
+    <File><Name>welcome.htm</Name><Description>วิธีใช้</Description></File>
+  </Files>
+  <Keyboards>
+    <Keyboard>
+      <ID>tap_plus</ID>
+      <Languages><Language ID="th">Thai</Language></Languages>
+    </Keyboard>
+  </Keyboards>
+</Package>

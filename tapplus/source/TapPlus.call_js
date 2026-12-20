@@ -1,0 +1,264 @@
+// Compiled as a Keyman IMX function. Only deliberate editor taps fill the draft.
+// No network, clipboard or host text reads. Only saved shortcuts are persisted.
+var api = KeymanWeb, kb = this, code = (e && e.kName) || '';
+var lid = (e && e.kbdLayer) || 'default';
+var storageKey = 'org.keyman.tap_plus.v2.slots';
+var defaults = ['100','200','300','400','500','600','700','800','900','1000'];
+function clean(x) {
+  if (!x || typeof x.word !== 'string' || !x.word.trim() || x.word.length > 48 ||
+      typeof x.label !== 'string' || x.label.length > 10 || !Array.isArray(x.nums) ||
+      x.nums.length>10 || x.nums.some(function(v){return typeof v !== 'string'|| !/^[0-9]{1,9}$/.test(v);}) ||
+      ['plain','step','custom'].indexOf(x.mode)<0 || (x.mode==='custom' && !x.nums.length)) return null;
+  if (/[\x00-\x1f\x7f]/.test(x.word+x.label)) return null;
+  return {word:x.word,label:x.label,mode:x.mode,nums:x.nums.slice(),gap:!!x.gap};
+}
+function initial() {
+  var slots = Array(24).fill(null);
+  slots[0] = {word:'แดง', label:'ด', mode:'step', gap:true, nums:[]};
+  var held = false;
+  try {
+    var saved = window.localStorage.getItem(storageKey);
+    if (saved) {
+      var data=JSON.parse(saved);
+      if (Array.isArray(data) && data.length===24) slots=data.map(clean);
+    }
+    held=true;
+  } catch(ex) {}
+  return {slots:slots,persist:held,page:0,edit:false,index:0,draft:null,active:null,
+    kind:'',field:'',buf:'',notice:'',language:'thai',screen:'default'};
+}
+var st=kb.tapPlus || (kb.tapPlus=initial());
+function persist() {
+  try {
+    var serialized=JSON.stringify(st.slots);
+    window.localStorage.setItem(storageKey,serialized);
+    st.persist=window.localStorage.getItem(storageKey)===serialized;
+  } catch(ex){ st.persist=false; }
+}
+function sliceLabel(s,n,last){
+  if(s.length<=n) return s;
+  var part=last?s.slice(1-n):s.slice(0,n-1);
+  if(last) return '…'+part.replace(/^[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]+/,'');
+  return part+'…';
+}
+function values(item){return item && item.mode==='custom'?item.nums:defaults;}
+function draw(){
+  if (typeof document==='undefined') return;
+  var root=document.querySelector('.kmw-keyboard-tap_plus');
+  if(!root) return;
+  function put(layer,id,label,style) {
+    var key=root.querySelector('[id="'+layer+'-T_'+id+'"]');
+    if(!key) return;
+    var span=key.querySelector('.kmw-key-text');
+    if(!span) return;
+    if(span.textContent!==label) span.textContent=label;
+    if(/^AMT/.test(id)) span.style.fontSize=Math.min(1,4.4/label.length)+'em';
+    if(/^WORD[0-5]/.test(id)) span.style.fontSize=Math.min(1.04,6.2/label.length)+'em';
+    if(key.getAttribute('data-tp')!==(style||'normal')) key.setAttribute('data-tp',style||'normal');
+    if(key.getAttribute('aria-label')!==label)key.setAttribute('aria-label',label);
+  }
+  var i, it, txt, face=st.screen;
+  if(face==='default'||face==='place'){
+    for(i=0;i<6;i++){
+      it=st.slots[st.page*6+i];
+      txt=it?(it.label||it.word):'＋';
+      put(face,'WORD'+i,sliceLabel(txt,9),face==='place' && st.index===st.page*6+i?'main':
+        !it?'muted':st.edit?'main':it.word==='แดง'?'red':'normal');
+    }
+    put(face,'PAGE',(st.page+1)+' / 4');
+    if(face==='place') return;
+    put('default','EDIT', st.edit?'เลือกปุ่ม':st.notice||'จัดปุ่ม',st.edit?'main':'normal');
+    put('default','ADD',st.edit?'เสร็จ':'＋ เพิ่มคำ','main');
+  } else if (face==='numbers') {
+    var nums=values(st.active);
+    put(face,'CHOSEN',sliceLabel((st.active?st.active.word:'')+'  ·  เลือกเลข',21));
+    for(i=0;i<10;i++)put(face,'AMT'+i,nums[i]||'–',nums[i]?'normal':'muted');
+  } else if(face==='settings' && st.draft){
+    it=st.draft;
+    put(face,'DETAIL',st.notice||('ปุ่ม '+(st.index+1)+(st.persist?'':' · รอบนี้เท่านั้น')),st.notice?'warn':'normal');
+    put(face,'LABEL',it.label?'ป้าย · '+sliceLabel(it.label,7):'ตั้งชื่อปุ่ม');
+    put(face,'WORD',sliceLabel(it.word||'พิมพ์คำ',17));
+    put(face,'STEP','100–1000',it.mode==='step'?'main':'normal');
+    put(face,'CUSTOM',it.nums.length?'เลขเอง ('+it.nums.length+')':'ตั้งเลขเอง',it.mode==='custom'?'main':'normal');
+    put(face,'PLAIN','คำอย่างเดียว',it.mode==='plain'?'main':'normal');
+    put(face,'GAP',it.gap?'เว้นวรรค ✓':'พิมพ์ติดกัน');
+    put(face,'DELETE',st.slots[st.index]?'ลบปุ่ม':'ยกเลิก',st.slots[st.index]?'warn':'normal');
+  } else if(face==='confirm' && st.draft){
+    put(face,'QUESTION','ลบปุ่ม “'+sliceLabel(st.draft.word,16)+'” หรือไม่');
+  } else if(face==='pad'){
+    var editing=st.kind==='custom';
+    var prev=editing?st.list.join(' · '):'';
+    var preview=editing?(prev?prev+'  |  ':'')+(st.buf||'…'):(st.buf||'ใส่ตัวเลข');
+    put(face,'BUFFER',st.notice||sliceLabel(preview,17,true),st.notice?'warn':'normal');
+    put(face,'ADDNUM',editing?'＋ เพิ่มเลข':'ใส่เลข',editing?'normal':'main');
+    put(face,'UNDO',editing?'ลบล่าสุด':'ล้าง');
+    put(face,'FINISH',editing?'เสร็จ':'ตกลง','main');
+  } else if (st.draft) {
+    put(face,'FIELD',st.notice||sliceLabel(st.buf,19,true)||(st.field==='label'?'ป้ายปุ่ม (เว้นได้)':'พิมพ์คำใหม่'),st.notice?'warn':'normal');
+  }
+}
+function paint(){
+  draw();
+  if(typeof setTimeout==='function'){
+    clearTimeout(st.timer);
+    st.timer=setTimeout(draw,28);
+  }
+}
+function go(id) {
+  st.screen=id;
+  api.KSETS(33,id,t);
+}
+function push(text){api.KO(-1,t,text);}
+function home(){
+  st.draft=null; st.active=null; st.buf=''; st.list=[]; st.edit=false;
+  go('default');
+}
+function editText(field){
+  st.field=field;
+  st.buf=st.draft[field];
+  go(st.language);
+}
+function start(index){
+  st.index=index;
+  st.draft=clean(st.slots[index]) || {word:'',label:'',mode:'step',gap:true,nums:[]};
+  st.edit=false;
+  if (st.slots[index]) go('settings');
+  else editText('word');
+}
+function finishText(){
+  if(st.field==='word'&&!st.buf.trim()){st.notice='ใส่คำก่อน';return;}
+  st.draft[st.field]=st.buf.trim();
+  st.buf='';
+  go('settings');
+}
+function openPad(kind){
+  st.kind=kind;
+  st.list=kind==='custom'?st.draft.nums.slice():[];
+  st.buf=''; go('pad');
+}
+function addNumber(){
+  if(!st.buf){st.notice='ใส่ตัวเลขก่อน';return false;}
+  if(st.list.indexOf(st.buf)!==-1){st.notice='เลขซ้ำ';return false;}
+  if(st.list.length>=10){st.notice='ครบ 10 เลข';return false;}
+  st.list.push(st.buf); st.buf='';return true;
+}
+function insertNumber(val) {
+  push((st.active && st.active.gap?' ':'')+val);
+  home();
+}
+function finishPad(){
+  if(st.kind!=='custom'){
+    if(st.buf)insertNumber(st.buf);
+    else st.notice='ใส่ตัวเลขก่อน';
+    return;
+  }
+  if(st.buf&&!addNumber())return;
+  if(!st.list.length){st.notice='เพิ่มอย่างน้อย 1 เลข';return;}
+  st.draft.mode='custom'; st.draft.nums=st.list.slice(); go('settings');
+}
+function save(){
+  var entry=clean(st.draft);
+  if(!entry){st.notice='ตรวจคำและเลข';return;}
+  st.slots[st.index]=entry; st.page=Math.floor(st.index/6);
+  persist();home();
+  if(!st.persist){
+    st.notice='รอบนี้';
+    clearTimeout(st.noticeTimer);
+    st.noticeTimer=setTimeout(function(){
+      if(st.screen==='default' && st.notice==='รอบนี้'){st.notice='';draw();}
+    },1700);
+  }
+}
+function dispatch(){
+  var i, slot, target, n;
+  st.notice='';
+  if(lid==='default'||lid==='place'){
+    if(code==='T_PREV')st.page=(st.page+3)%4;
+    else if(code==='T_NEXT'||code==='T_PAGE')st.page=(st.page+1)%4;
+    else if(lid==='place'){
+      if(!st.draft){home();return;}
+      if(/^T_WORD[0-5]$/.test(code)){
+        target=st.page*6+Number(code.slice(-1));
+        if(!clean(st.draft)){go('settings');return;}
+        st.slots[st.index]=st.slots[target];
+        st.index=target;
+        save();
+      } else if(code==='K_ENTER'){save();} else if(code==='K_BKSP'){
+        st.page=Math.floor(st.index/6);
+        go('settings');
+      }
+    }
+    else if(code==='T_EDIT')st.edit=!st.edit;
+    else if(code==='T_NUM'){st.active=null;openPad('single');}
+    else if(code==='T_ADD'){
+      if(st.edit){st.edit=false;return;}
+      for(i=0;i<24;i++){
+        target=(st.page*6+i)%24;
+        if(!st.slots[target]){start(target);return;}
+      }
+      st.edit=true;
+    } else if(/^T_WORD[0-5]$/.test(code)){
+      i=st.page*6+Number(code.slice(-1)); slot=st.slots[i];
+      if(!slot||st.edit){start(i);return;}
+      push(slot.word);
+      if(slot.mode!=='plain'){st.active=slot;go('numbers');}
+    }
+  }else if(lid==='numbers'){
+    if(code==='T_MANUAL')openPad('manual');
+    else if(code==='T_ONLY'||code==='T_HOME')home();
+    else if(/^T_AMT[0-9]$/.test(code)){
+      n=values(st.active)[Number(code.slice(-1))];
+      if(n)insertNumber(n);
+    }
+  }else if(lid==='pad'){
+    if(/^T_DIG[0-9]$/.test(code)){
+      if(st.buf.length<9)st.buf+=code.slice(-1); else st.notice='สูงสุด 9 หลัก';
+    }else if(code==='K_BKSP')st.buf=st.buf.slice(0,-1);
+    else if(code==='T_BACK'){
+      st.buf='';go(st.kind==='custom'?'settings':st.kind==='manual'?'numbers':'default');
+    }else if(code==='T_UNDO'){
+      if(st.kind==='custom'&&!st.buf)st.list.pop(); else st.buf='';
+    }else if(code==='T_ADDNUM' && st.kind==='custom')addNumber();
+    else if(code==='T_ADDNUM'||code==='T_FINISH'||code==='K_ENTER')finishPad();
+  }else if(!st.draft){home();}
+  else if(lid==='settings'){
+    if(code==='T_WORD')editText('word');
+    else if(code==='T_LABEL')editText('label');
+    else if(code==='T_STEP')st.draft.mode='step';
+    else if(code==='T_CUSTOM')openPad('custom');
+    else if(code==='T_GAP')st.draft.gap=!st.draft.gap;
+    else if(code==='T_PLAIN')st.draft.mode='plain';
+    else if(code==='T_MOVE')go('place');
+    else if(code==='K_ENTER')save();
+    else if(code==='T_DELETE'&&st.slots[st.index])go('confirm');
+    else if(code==='T_DELETE'||code==='K_BKSP')home();
+  }else if(lid==='confirm'){
+    if(code==='T_REMOVE'){st.slots[st.index]=null;persist();home();}
+    else go('settings');
+  }else{
+    if(code==='T_ESC'){if(st.draft.word)go('settings');else home();}
+    else if(code==='T_ACCEPT'||code==='K_ENTER')finishText();
+    else if(code==='T_SHIFT'){
+      go(({thai:'thaiupper',thaiupper:'thai',en:'enupper',enupper:'en',sym:'thai'})[lid]||'thai');
+    }else if(code==='T_LANG'||code==='T_SYM'){
+      var next=code==='T_LANG'?(lid==='thai'||lid==='thaiupper'?'en':'thai'):(lid==='sym'?'en':'sym');
+      if(next!=='sym')st.language=next;
+      go(next);
+    }else if(code==='K_BKSP')st.buf=st.buf.slice(0,-1);
+    else if(code==='T_BLANK'||/^T_C[0-9A-F]+$/.test(code)){
+      if(st.buf.length>=(st.field==='label'?10:48)){st.notice=st.field==='label'?'เต็ม 10 ตัว':'เต็ม 48 ตัว';return;}
+      st.buf+=code==='T_BLANK'?' ':String.fromCharCode(parseInt(code.slice(3),16));
+      if(lid==='thaiupper')go('thai');
+      if(lid==='enupper')go('en');
+    }
+  }
+}
+if(!code) {
+  if (api.engine && api.engine.osk && api.engine.osk.keyboardView)
+    st.screen=api.engine.osk.keyboardView.layerId||st.screen;
+} else {
+  st.screen=lid;
+  dispatch();
+}
+paint();
+return true;

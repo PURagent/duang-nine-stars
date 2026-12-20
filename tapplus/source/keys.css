@@ -1,0 +1,18 @@
+.kmw-keyboard-tap_plus .kmw-key[data-tp="main"],
+.kmw-keyboard-tap_plus .kmw-key[id$="-T_ADD"],
+.kmw-keyboard-tap_plus #settings-K_ENTER,
+.kmw-keyboard-tap_plus .kmw-key[id$="-T_FINISH"],
+.kmw-keyboard-tap_plus .kmw-key[id$="-T_ACCEPT"] {background:#08685e !important;border-color:#095b50 !important;color:white !important}
+.kmw-keyboard-tap_plus .kmw-key[data-tp="red"],
+.kmw-keyboard-tap_plus #default-T_WORD0:not([data-tp]),
+.kmw-keyboard-tap_plus .kmw-key[id$="-T_REMOVE"] {background:#b3213b !important;border-color:#921731 !important;color:white !important}
+.kmw-keyboard-tap_plus .kmw-key[data-tp="main"] .kmw-key-text,
+.kmw-keyboard-tap_plus .kmw-key[data-tp="red"] .kmw-key-text,
+.kmw-keyboard-tap_plus .kmw-key[id$="-T_ADD"] .kmw-key-text,
+.kmw-keyboard-tap_plus #settings-K_ENTER .kmw-key-text,
+.kmw-keyboard-tap_plus .kmw-key[id$="-T_FINISH"] .kmw-key-text,
+.kmw-keyboard-tap_plus .kmw-key[id$="-T_ACCEPT"] .kmw-key-text,
+.kmw-keyboard-tap_plus .kmw-key[id$="-T_REMOVE"] .kmw-key-text {color:white !important;font-weight:600}
+.kmw-keyboard-tap_plus .kmw-key[data-tp="muted"] .kmw-key-text {opacity:.5}
+.kmw-keyboard-tap_plus .kmw-key[data-tp="warn"] .kmw-key-text {color:#ba2831 !important}
+.kmw-keyboard-tap_plus .kmw-key.kmw-key-touched {filter:brightness(.84)}
