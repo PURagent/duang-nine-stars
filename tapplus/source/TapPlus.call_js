@@ -2,7 +2,7 @@
 // No network, clipboard or host text reads. Only saved shortcuts are persisted.
 var api = KeymanWeb, kb = this, code = (e && e.kName) || '';
 var lid = (e && e.kbdLayer) || 'default';
-var storageKey = 'org.keyman.tap_plus.v2.slots';
+// INCLUDE storage.js
 var defaults = ['100','200','300','400','500','600','700','800','900','1000'];
 function clean(x) {
   if (!x || typeof x.word !== 'string' || !x.word.trim() || x.word.length > 48 ||
@@ -15,26 +15,13 @@ function clean(x) {
 function initial() {
   var slots = Array(24).fill(null);
   slots[0] = {word:'แดง', label:'ด', mode:'step', gap:true, nums:[]};
-  var held = false;
-  try {
-    var saved = window.localStorage.getItem(storageKey);
-    if (saved) {
-      var data=JSON.parse(saved);
-      if (Array.isArray(data) && data.length===24) slots=data.map(clean);
-    }
-    held=true;
-  } catch(ex) {}
+  var held=false;
+  try{held=!!window.localStorage;}catch(err){}
   return {slots:slots,persist:held,page:0,edit:false,index:0,draft:null,active:null,
-    kind:'',field:'',buf:'',notice:'',language:'thai',screen:'default'};
+    kind:'',field:'',buf:'',notice:'',language:'thai',screen:'default',storageMessage:''};
 }
 var st=kb.tapPlus || (kb.tapPlus=initial());
-function persist() {
-  try {
-    var serialized=JSON.stringify(st.slots);
-    window.localStorage.setItem(storageKey,serialized);
-    st.persist=window.localStorage.getItem(storageKey)===serialized;
-  } catch(ex){ st.persist=false; }
-}
+
 function sliceLabel(s,n,last){
   if(s.length<=n) return s;
   var part=last?s.slice(1-n):s.slice(0,n-1);
@@ -61,13 +48,14 @@ function draw(){
   if(face==='default'||face==='place'){
     for(i=0;i<6;i++){
       it=st.slots[st.page*6+i];
-      txt=it?(it.label||it.word):'＋';
+      txt=st.loading?'…':it?(it.label||it.word):'＋';
       put(face,'WORD'+i,sliceLabel(txt,9),face==='place' && st.index===st.page*6+i?'main':
         !it?'muted':st.edit?'main':it.word==='แดง'?'red':'normal');
     }
     put(face,'PAGE',(st.page+1)+' / 4');
     if(face==='place') return;
-    put('default','EDIT', st.edit?'เลือกปุ่ม':st.notice||'จัดปุ่ม',st.edit?'main':'normal');
+    put('default','EDIT',st.loading?'กำลังโหลด':st.edit?'เลือกปุ่ม':st.storageMessage||'จัดปุ่ม',
+        st.edit?'main':st.storageMessage==='รอบนี้'?'warn':'normal');
     put('default','ADD',st.edit?'เสร็จ':'＋ เพิ่มคำ','main');
   } else if (face==='numbers') {
     var nums=values(st.active);
@@ -156,22 +144,18 @@ function finishPad(){
   if(!st.list.length){st.notice='เพิ่มอย่างน้อย 1 เลข';return;}
   st.draft.mode='custom'; st.draft.nums=st.list.slice(); go('settings');
 }
-function save(){
+function save(sourceIndex){
   var entry=clean(st.draft);
   if(!entry){st.notice='ตรวจคำและเลข';return;}
   st.slots[st.index]=entry; st.page=Math.floor(st.index/6);
-  persist();home();
-  if(!st.persist){
-    st.notice='รอบนี้';
-    clearTimeout(st.noticeTimer);
-    st.noticeTimer=setTimeout(function(){
-      if(st.screen==='default' && st.notice==='รอบนี้'){st.notice='';draw();}
-    },1700);
-  }
+  home();
+  st.storage.save(sourceIndex===undefined?[st.index]:[sourceIndex,st.index]);
 }
 function dispatch(){
   var i, slot, target, n;
   st.notice='';
+  if(st.loading)return;
+  st.storageMessage='';
   if(lid==='default'||lid==='place'){
     if(code==='T_PREV')st.page=(st.page+3)%4;
     else if(code==='T_NEXT'||code==='T_PAGE')st.page=(st.page+1)%4;
@@ -180,9 +164,10 @@ function dispatch(){
       if(/^T_WORD[0-5]$/.test(code)){
         target=st.page*6+Number(code.slice(-1));
         if(!clean(st.draft)){go('settings');return;}
-        st.slots[st.index]=st.slots[target];
+        var original=st.index;
+        st.slots[original]=st.slots[target];
         st.index=target;
-        save();
+        save(original);
       } else if(code==='K_ENTER'){save();} else if(code==='K_BKSP'){
         st.page=Math.floor(st.index/6);
         go('settings');
@@ -233,7 +218,7 @@ function dispatch(){
     else if(code==='T_DELETE'&&st.slots[st.index])go('confirm');
     else if(code==='T_DELETE'||code==='K_BKSP')home();
   }else if(lid==='confirm'){
-    if(code==='T_REMOVE'){st.slots[st.index]=null;persist();home();}
+    if(code==='T_REMOVE'){st.slots[st.index]=null;home();st.storage.save([st.index]);}
     else go('settings');
   }else{
     if(code==='T_ESC'){if(st.draft.word)go('settings');else home();}
@@ -253,10 +238,18 @@ function dispatch(){
     }
   }
 }
+var firstOpen=!st.storage;
+if(firstOpen)st.storage=openLayoutStore(st,clean,paint);
 if(!code) {
+  var previous=st.screen;
   if (api.engine && api.engine.osk && api.engine.osk.keyboardView)
     st.screen=api.engine.osk.keyboardView.layerId||st.screen;
-} else {
+  if(st.screen==='default'&&previous!=='default'){
+    st.active=null;st.draft=null;st.buf='';st.list=[];st.edit=false;
+  }
+}
+if(firstOpen||!code)st.storage.restore(firstOpen);
+if(code){
   st.screen=lid;
   dispatch();
 }

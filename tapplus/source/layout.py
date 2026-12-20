@@ -73,7 +73,7 @@ layer('pad',
 layout={'layer':layers}
 (out/'tap_plus.keyman-touch-layout').write_text(json.dumps({'phone':layout,'tablet':layout},ensure_ascii=False,indent=1),encoding='utf-8')
 head="""store(&VERSION) '15.0'
-store(&KEYBOARDVERSION) '2.0'
+store(&KEYBOARDVERSION) '2.1'
 store(&NAME) 'แตะพลัส'
 store(&TARGETS) 'mobile'
 store(&LAYOUTFILE) 'tap_plus.keyman-touch-layout'
@@ -93,5 +93,8 @@ for l in layers:
         for key in ('K_ENTER','K_BKSP'):
             rules.append("  if(&layer='%s') + [%s] > call(action)"%(l['id'],key))
 (out/'tap_plus.kmn').write_text(head+'\n'.join(rules)+'\n',encoding='utf-8')
-for file in ('TapPlus.call_js','keys.css'):
-    shutil.copyfile(here/file,out/file)
+storage=(here/'storage.js').read_text(encoding='utf-8')
+script=(here/'TapPlus.call_js').read_text(encoding='utf-8')
+assert script.count('// INCLUDE storage.js')==1
+(out/'TapPlus.call_js').write_text(script.replace('// INCLUDE storage.js',storage),encoding='utf-8')
+shutil.copyfile(here/'keys.css',out/'keys.css')

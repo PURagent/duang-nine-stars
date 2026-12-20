@@ -10,7 +10,7 @@
   </Options>
   <Info>
     <Name URL="">แตะพลัส</Name>
-    <Description URL="">เพิ่มคำลัด เลือกตัวเลขเอง และพิมพ์ในสองครั้ง</Description>
+    <Description URL="">บันทึกปุ่มและชุดเลขไว้ในเครื่อง เปิดแป้นอีกครั้งเพื่อใช้ค่าที่บันทึก</Description>
   </Info>
   <Files>
     <File><Name>../build/tap_plus.js</Name><Description>Thai touch keyboard</Description></File>

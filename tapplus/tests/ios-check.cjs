@@ -27,13 +27,17 @@ const html = read('keyboard.html');
 // Omit telemetry and wait for initialization explicitly. Keep insertText and setKeymanContext intact.
 const host = read('ios-host.js').replace(/var sentryManager =[\s\S]+?window\.addEventListener\('load', init, false\);/,'').replace("    kmw.init({","    return kmw.init({");
 
-async function open(pack=join(__dirname,'../tap_plus.kmp'),device='iPhone',origin='file:///local/',setup=()=>{}) {
+async function open(pack=join(__dirname,'../tap_plus.kmp'),device='iPhone',origin='file:///local/',setup=()=>{},alternate) {
   execFileSync('unzip',['-t',pack]);
   const extract = name=>execFileSync('unzip',['-p',pack,name]);
   const meta = JSON.parse(extract('kmp.json')).keyboards[0];
-  const keyboard = extract(meta.id+'.js');
+  const resources = new Map([[meta.id+'.js',extract(meta.id+'.js')]]);
+  if (alternate) resources.set('daeng_tap.js',execFileSync('unzip',['-p',alternate,'daeng_tap.js']));
   class LocalOnly extends ResourceLoader {
-    fetch(url) { return url.split('?')[0].endsWith('/'+meta.id+'.js')? Promise.resolve(keyboard):null; }
+    fetch(url) {
+      const keyboard=resources.get(url.split('?')[0].split('/').pop());
+      return keyboard?Promise.resolve(keyboard):null;
+    }
   }
   const ua = 'Mozilla/5.0 (' + device + '; CPU OS 18_6 like Mac OS X) AppleWebKit/605.1.15 Version/18.6 Mobile/15E148 Safari/604.1';
   const virtualConsole = new VirtualConsole();
