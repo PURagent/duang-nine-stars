@@ -109,7 +109,7 @@ function openLayoutStore(state, validate, redraw) {
     state.storageMessage=text;
     if(text!=='กำลังเก็บ')state.statusTimer=setTimeout(function(){
       state.storageMessage='';redraw();
-    },text==='รอบนี้'?3000:1700);
+    },text==='รอบนี้'?5000:3000);
     redraw();
   }
   function restore(first) {

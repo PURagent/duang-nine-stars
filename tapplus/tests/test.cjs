@@ -19,12 +19,12 @@ async function exercise(device) {
   const {press,check,label}=controls(k);
   try {
     assert.equal(k.meta.id,'tap_plus');
-    assert.equal(label('WORD0'),'ด');
+    assert.equal(label('WORD0'),'ด · แดง');
     for (let i=0; i<10; ++i) {
       const prefix = 'ตัวอย่าง '+i+' ';
       k.context(prefix);
       await press('WORD0');
-      check('numbers',prefix+'แดง');
+      check('numbers10',prefix+'แดง');
       k.context(k.value,true);
       assert.equal(label('AMT'+i), String((i+1)*100));
       await press('AMT'+i);
@@ -49,26 +49,29 @@ async function exercise(device) {
     await press('LABEL','ข','CUSTOM','2','5','ADDNUM','5','0','GAP','K_ENTER');
     check('default','ข้อความเดิม');
     assert.equal(k.events.length,before);
-    assert.equal(label('WORD1'),'ข');
-    assert.equal(label('EDIT'),'รอบนี้'); // file origin, unavailable localStorage
+    assert.equal(label('WORD1'),'ข · ขาว');
+    assert.equal(label('EDIT'),'เก็บไม่ได้'); // file origin, unavailable localStorage
     await press('WORD1');
-    check('numbers','ข้อความเดิมขาว');
-    assert.deepEqual([0,1,2].map(i=>label('AMT'+i)),['25','50','–']);
-    await press('AMT2');
-    check('numbers','ข้อความเดิมขาว');
+    check('numbers2','ข้อความเดิมขาว');
+    assert.deepEqual([label('AMT0'),label('AMT1')],['25','50']);
+    assert.equal(k.keys().filter(key=>key.id.startsWith('T_AMT')).length,2);
+    await press('MANUAL','BACK');
+    check('numbers2','ข้อความเดิมขาว');
     await press('AMT1');
     check('default','ข้อความเดิมขาว50');
 
     k.context('');
     await press('EDIT','WORD1','WORD','K_BKSP','ย','K_ENTER','PLAIN','K_ENTER','WORD1');
     check('default','ขาย');
-    await press('EDIT','WORD1','DELETE','RETAIN','K_BKSP','WORD1');
+    await press('EDIT','WORD1','DELETE');
+    assert.equal(label('QUESTION'),'ลบปุ่ม “ขาย” ไหม');
+    await press('K_ENTER','K_BKSP','WORD1');
     check('default','ขายขาย');
     await press('EDIT','WORD1','DELETE','REMOVE');
     check('default','ขายขาย');
     assert.equal(label('WORD1'),'＋');
     await press('NEXT','WORD0','ด','K_ENTER','PLAIN','K_ENTER','PREV');
-    assert.equal(label('WORD0'),'ด');
+    assert.equal(label('WORD0'),'ด · แดง');
     await press('NEXT','WORD0');
     check('default','ขายขายด');
     await press('EDIT','WORD0','MOVE','PREV','K_BKSP');
@@ -78,7 +81,7 @@ async function exercise(device) {
     await press('WORD0','NEXT','WORD0','AMT9');
     check('default','ขายขายดดแดง 1000');
     await press('EDIT','WORD0','MOVE','NEXT','WORD5');
-    assert.equal(label('WORD5'),'ด');
+    assert.equal(label('WORD5'),'ด · แดง');
     await press('WORD5','AMT0');
     check('default','ขายขายดดแดง 1000แดง 100');
     await press('PREV');
@@ -89,7 +92,7 @@ async function exercise(device) {
     await press('PLAIN','K_ENTER','WORD1');
     check('default','ทดสอบ Ab 1');
     await press('EDIT','WORD1','CUSTOM','7','ADDNUM','7','K_ENTER');
-    assert.equal(label('BUFFER'),'เลขซ้ำ');
+    assert.equal(label('BUFFER'),'เลขซ้ำ กดลบเลขนี้');
     await press('K_BKSP','UNDO','6','K_ENTER','K_SPACE','WORD1','AMT0');
     check('default','ทดสอบ Ab 1 Ab 1 6');
     console.log('PASS',device,'amounts, manual input, Thai shortcuts, custom numbers, edit, delete, move and swap');
@@ -131,13 +134,52 @@ async function predictiveTouches() {
     await tap('T_EDIT','T_ADD');
     check('default','เดิม ');
     assert.equal(label('EDIT'),'บันทึกแล้ว');
-    assert.equal(label('WORD1'),'ข');
+    assert.equal(label('WORD1'),'ข · ขาว');
     assert.equal(label('WORD2'),'＋');
     await tap('T_WORD1','T_WORD4');
-    assert.deepEqual([0,1,2].map(i=>label('AMT'+i)),['25','50','–']);
+    assert.deepEqual([label('AMT0'),label('AMT1')],['25','50']);
     await tap('T_AMT1','T_AMT0');
     check('default','เดิม ขาว 50');
     console.log('PASS predictive touches, one shortcut and one number per tap');
+  } finally {await k.close();}
+}
+
+async function easyTouch() {
+  const k=await open(undefined,'iPhone','https://keyboard.test/');
+  const {press,check,label}=controls(k);
+  const touch=(id,clientX,clientY)=>k.tap('T_'+id,null,{clientX,clientY});
+  try {
+    await touch('WORD0',65,120);
+    await touch('AMT0',82,132);
+    check('numbers10','แดง');
+    await touch('AMT4',346,120);
+    await touch('WORD2',335,125);
+    check('default','แดง 500');
+
+    const values=['55','100','3','4','5','6','7','8','9','123456789'];
+    for(let n=1;n<=values.length;n++){
+      k.context('');
+      await press('EDIT','WORD0','CUSTOM');
+      if(n===2){
+        await press('5','5','K_ENTER');
+        assert.equal(label('BUFFER'),'เลขซ้ำ กดลบเลขนี้');
+        await touch('UNDO',236,233);
+        await touch('UNDO',238,232);
+        assert.equal(label('BUFFER'),'55, …');
+      }
+      await press(...values[n-1],'K_ENTER','WORD0');
+      check('numbers'+n,'แดง');
+      const amounts=k.keys().filter(key=>key.id.startsWith('T_AMT'));
+      assert.equal(amounts.length,n);
+      assert.deepEqual(Array.from(amounts,(_,i)=>label('AMT'+i)),values.slice(0,n));
+      await press('AMT'+(n-1));
+      check('default','แดง '+values[n-1]);
+    }
+    await press('EDIT','WORD0','CUSTOM','4');
+    assert.equal(label('BUFFER'),'เต็ม กดลบล่าสุด');
+    await press('UNDO','4','2','K_ENTER','WORD0','AMT9');
+    check('default','แดง 123456789แดง 42');
+    console.log('PASS double taps, duplicate recovery, 1–10 number layouts and repeated digits');
   } finally {await k.close();}
 }
 
@@ -158,9 +200,9 @@ async function persistence() {
     assert.equal(label('BUFFER'),'ใส่ตัวเลขก่อน');
     await press('2','5','ADDNUM','5','0','BACK');
     check('settings','');
-    assert.equal(label('CUSTOM'),'แก้เลข (2)');
+    assert.equal(label('CUSTOM'),'✓ แก้เลข (2)');
     await press('CUSTOM');
-    assert.match(label('BUFFER'),/25 · 50/);
+    assert.match(label('BUFFER'),/25, 50/);
     await press('BACK','K_BKSP');
     assert.equal(saved.size,0);
     await press('EDIT','WORD0','CUSTOM','2','5','ADDNUM','5','0','ADDNUM','K_ENTER');
@@ -174,7 +216,7 @@ async function persistence() {
     const {press,check,label}=controls(k);
     assert.equal(label('WORD1'),'ชา');
     await press('WORD0');
-    assert.deepEqual([0,1,2].map(i=>label('AMT'+i)),['25','50','–']);
+    assert.deepEqual([label('AMT0'),label('AMT1')],['25','50']);
     await press('AMT0');
     check('default','แดง 25');
     k.context('');
@@ -185,6 +227,7 @@ async function persistence() {
 }
 
 (async()=>{
+  await easyTouch();
   await predictiveTouches();
   for (const device of ['iPhone','iPad']) await exercise(device);
   await persistence();

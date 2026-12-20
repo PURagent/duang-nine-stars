@@ -33,66 +33,87 @@ function sliceLabel(s,n,last){
   return part+'…';
 }
 function values(item){return item && item.mode==='custom'?item.nums:defaults;}
+function numberLayer(){return 'numbers'+values(st.active).length;}
+function buttonText(item){
+  if(!item.label||item.label===item.word)return sliceLabel(item.word,9);
+  if(item.label.length+item.word.length<=6)return item.label+' · '+item.word;
+  return sliceLabel(item.label,9);
+}
 function draw(){
   if (typeof document==='undefined') return;
   var root=document.querySelector('.kmw-keyboard-tap_plus');
   if(!root) return;
-  function put(layer,id,label,style) {
-    var keyId=id==='K_ENTER'?id:'T_'+id;
+  function put(layer,id,label,style,description) {
+    var keyId=id.indexOf('K_')===0?id:'T_'+id;
     var key=root.querySelector('[id="'+layer+'-'+keyId+'"]');
     if(!key) return;
-    var span=key.querySelector('.kmw-key-text');
+    var span=key.querySelector(id==='K_SPACE'?'.kmw-spacebar-caption':'.kmw-key-text');
     if(!span) return;
     if(span.textContent!==label) span.textContent=label;
-    if(/^AMT/.test(id)) span.style.fontSize=Math.min(1,4.4/label.length)+'em';
-    if(/^WORD[0-5]/.test(id)) span.style.fontSize=Math.min(1.04,6.2/label.length)+'em';
+    if(/^AMT/.test(id)){
+      var count=values(st.active).length;
+      var columns=count<=3?count:Math.ceil(count/2);
+      var size=columns<=2?1.45:columns===3?1.2:1.04;
+      span.style.fontSize=Math.min(size,22/(columns*label.length))+'em';
+    }
+    if(/^WORD[0-5]/.test(id))span.style.fontSize=Math.min(1.16,7.6/label.length)+'em';
     if(key.getAttribute('data-tp')!==(style||'normal')) key.setAttribute('data-tp',style||'normal');
-    if(key.getAttribute('aria-label')!==label)key.setAttribute('aria-label',label);
+    var spoken=description||label;
+    if(key.getAttribute('aria-label')!==spoken)key.setAttribute('aria-label',spoken);
   }
   var i, it, txt, face=st.screen;
   if(face==='default'||face==='place'){
     for(i=0;i<6;i++){
       it=st.slots[st.page*6+i];
-      txt=st.loading?'…':it?(it.label||it.word):'＋';
-      put(face,'WORD'+i,sliceLabel(txt,9),face==='place' && st.index===st.page*6+i?'main':
-        !it?'muted':st.edit?'main':it.word==='แดง'?'red':'normal');
+      txt=st.loading?'…':it?buttonText(it):'＋';
+      var slot=st.page*6+i;
+      var action=face==='place'?'ย้ายไปช่อง ':st.edit&&it?'แก้ไขช่อง ':it?'ช่อง ':'เพิ่มคำในช่อง ';
+      put(face,'WORD'+i,txt,face==='place' && st.index===slot?'main':
+        !it?'muted':st.edit?'main':it.word==='แดง'?'red':'word',
+        st.loading?'กำลังโหลด':action+(slot+1)+(it?' '+it.word:''));
     }
     put(face,'PAGE',(st.page+1)+' / 4');
     if(face==='place') return;
-    put('default','EDIT',st.loading?'…':st.edit?'เลือกปุ่ม':st.storageMessage||'แก้คำ/เลข',
+    var message=st.storageMessage==='รอบนี้'?'เก็บไม่ได้':st.storageMessage;
+    put('default','EDIT',st.loading?'…':st.edit?'เลือกปุ่ม':message||'แก้คำ/เลข',
         st.edit?'main':st.storageMessage==='รอบนี้'?'warn':'normal');
-    put('default','ADD',st.loading?'กำลังโหลด':st.edit?'เสร็จ':'＋ เพิ่มคำ','main');
-  } else if (face==='numbers') {
+    put('default','ADD',st.loading?'กำลังโหลด':st.edit?'ยกเลิก':'＋ เพิ่มคำ','main');
+    put(face,'K_SPACE','เว้นวรรค');
+    put(face,'PREV','‹','normal','หน้าก่อน');
+    put(face,'NEXT','›','normal','หน้าถัดไป');
+  } else if (face.indexOf('numbers')===0) {
     var nums=values(st.active);
-    put(face,'CHOSEN',sliceLabel((st.active?st.active.word:'')+'  ·  เลือกเลข',21));
-    for(i=0;i<10;i++)put(face,'AMT'+i,nums[i]||'–',nums[i]?'normal':'muted');
+    put(face,'CHOSEN','เลือกเลข · '+sliceLabel(st.active?st.active.word:'',10));
+    for(i=0;i<nums.length;i++)put(face,'AMT'+i,nums[i],'amount');
   } else if(face==='settings' && st.draft){
     it=st.draft;
     put(face,'DETAIL',st.notice||(st.persist?'ปุ่ม '+(st.index+1):'รอบนี้เท่านั้น'),st.notice?'warn':'normal');
-    put(face,'LABEL',it.label?'ป้าย · '+sliceLabel(it.label,7):'ตั้งชื่อปุ่ม');
+    put(face,'LABEL',it.label?'ชื่อปุ่ม · '+sliceLabel(it.label,6):'ตั้งชื่อปุ่ม');
     put(face,'WORD',sliceLabel(it.word||'พิมพ์คำ',17));
-    put(face,'STEP','100–1000',it.mode==='step'?'main':'normal');
-    put(face,'CUSTOM',it.nums.length?'แก้เลข ('+it.nums.length+')':'ตั้งเลขเอง',it.mode==='custom'?'main':'normal');
-    put(face,'PLAIN','คำอย่างเดียว',it.mode==='plain'?'main':'normal');
+    put(face,'STEP',it.mode==='step'?'✓ 100–1000':'100–1000',it.mode==='step'?'main':'normal');
+    var custom=it.nums.length?'แก้เลข ('+it.nums.length+')':'ตั้งเลขเอง';
+    put(face,'CUSTOM',it.mode==='custom'?'✓ '+custom:custom,it.mode==='custom'?'main':'normal');
+    put(face,'PLAIN',it.mode==='plain'?'✓ เฉพาะคำ':'เฉพาะคำ',it.mode==='plain'?'main':'normal');
     put(face,'GAP',it.gap?'เว้นวรรค ✓':'พิมพ์ติดกัน');
     put(face,'DELETE','ลบปุ่ม',st.slots[st.index]?'warn':'muted');
   } else if(face==='confirm' && st.draft){
-    put(face,'QUESTION','ลบปุ่ม “'+sliceLabel(st.draft.word,16)+'” หรือไม่');
+    var original=st.slots[st.index]||st.draft;
+    put(face,'QUESTION','ลบปุ่ม “'+sliceLabel(original.word,14)+'” ไหม');
   } else if(face==='custom' && st.draft){
-    var preview=st.list.join(' · ');
-    if(preview)preview+='  |  '+(st.buf||'…');
-    else preview=st.buf;
+    var preview=st.list.join(', ');
+    if(st.list.length<10)preview=preview?preview+', '+(st.buf||'…'):st.buf;
     var title=st.draft.label?st.draft.label+' · '+st.draft.word:st.draft.word;
     put(face,'DETAIL',sliceLabel(title,10));
-    put(face,'BUFFER',st.notice||sliceLabel(preview,22,true)||'ใส่ตัวเลข',st.notice?'warn':'normal');
-    put(face,'UNDO',st.buf?'ล้างช่อง':'ลบล่าสุด');
+    put(face,'BUFFER',st.notice||sliceLabel(preview,20,true)||'พิมพ์เลขแรก',st.notice?'warn':'normal');
+    put(face,'UNDO',st.buf?'ลบเลขนี้':'ลบล่าสุด',!st.buf&&!st.list.length?'muted':'normal');
+    put(face,'ADDNUM',st.list.length===10?'ครบ 10 เลข':'เลขถัดไป',st.buf?'normal':'muted');
     put(face,'GAP',st.draft.gap?'เว้นวรรค ✓':'พิมพ์ติดกัน');
   } else if(face==='pad'){
     put(face,'BUFFER',st.notice||st.buf||'ใส่ตัวเลข',st.notice?'warn':'normal');
   } else if (st.draft) {
     put(face,'K_ENTER','ต่อไป','main');
-    put(face,'CUSTOM','ตั้งเลขเอง','main');
-    put(face,'FIELD',st.notice||sliceLabel(st.buf,19,true)||(st.field==='label'?'ป้ายปุ่ม (เว้นได้)':'พิมพ์คำใหม่'),st.notice?'warn':'normal');
+    put(face,'CUSTOM','ตั้งเลขเอง','normal');
+    put(face,'FIELD',st.notice||sliceLabel(st.buf,19,true)||(st.field==='label'?'ชื่อปุ่ม เช่น ข':'พิมพ์คำ เช่น ขาว'),st.notice?'warn':'normal');
   }
 }
 function paint(){
@@ -138,7 +159,7 @@ function openPad(kind){
 }
 function addNumber(){
   if(!st.buf){st.notice='ใส่ตัวเลขก่อน';return false;}
-  if(st.list.indexOf(st.buf)!==-1){st.notice='เลขซ้ำ';return false;}
+  if(st.list.indexOf(st.buf)!==-1){st.notice='เลขซ้ำ กดลบเลขนี้';return false;}
   if(st.list.length>=10){st.notice='ครบ 10 เลข';return false;}
   st.list.push(st.buf); st.buf='';return true;
 }
@@ -203,9 +224,9 @@ function dispatch(){
       i=st.page*6+Number(code.slice(-1)); slot=st.slots[i];
       if(!slot||st.edit){start(i);return;}
       push(slot.word);
-      if(slot.mode!=='plain'){st.active=slot;go('numbers');}
+      if(slot.mode!=='plain'){st.active=slot;go(numberLayer());}
     }
-  }else if(lid==='numbers'){
+  }else if(lid.indexOf('numbers')===0){
     if(code==='T_MANUAL')openPad('manual');
     else if(code==='T_ONLY'||code==='T_HOME')home();
     else if(/^T_AMT[0-9]$/.test(code)){
@@ -215,16 +236,17 @@ function dispatch(){
   }else if(lid==='pad'||lid==='custom'){
     if(lid==='custom'&&!st.draft){home();return;}
     if(/^T_DIG[0-9]$/.test(code)){
-      if(st.buf.length<9)st.buf+=code.slice(-1); else st.notice='สูงสุด 9 หลัก';
+      if(lid==='custom'&&st.list.length===10)st.notice='เต็ม กดลบล่าสุด';
+      else if(st.buf.length<9)st.buf+=code.slice(-1); else st.notice='สูงสุด 9 หลัก';
     }else if(code==='K_BKSP')st.buf=st.buf.slice(0,-1);
     else if(code==='T_UNDO'){
       if(lid==='custom'&&!st.buf)st.list.pop(); else st.buf='';
     }else if(lid==='custom'){
       if(code==='T_GAP')st.draft.gap=!st.draft.gap;
-      else if(code==='T_ADDNUM')addNumber();
+      else if(code==='T_ADDNUM'&&st.buf)addNumber();
       else if(code==='T_BACK'||code==='K_ENTER')finishNumbers(code==='K_ENTER');
     }else if(code==='T_BACK'){
-      st.buf='';go(st.kind==='manual'?'numbers':'default');
+      st.buf='';go(st.kind==='manual'?numberLayer():'default');
     }else if(code==='T_FINISH'||code==='K_ENTER'){
       if(st.buf)insertNumber(st.buf);
       else st.notice='ใส่ตัวเลขก่อน';
@@ -274,8 +296,23 @@ if(!code) {
 }
 if(firstOpen||!code)st.storage.restore(firstOpen);
 if(code){
+  // A touch can land on a newly revealed key when the user double taps.
+  // Keep only the previous transition point in memory, never the event itself.
+  var point=e.source;
+  var previousTap=st.transitionTap;
+  st.transitionTap=null;
+  var touch=point&&Number.isFinite(point.clientX)&&Number.isFinite(point.clientY);
+  var now=Date.now();
+  if(touch&&previousTap&&lid===previousTap.layer&&now-previousTap.time<350&&
+      Math.abs(point.clientX-previousTap.x)<=18&&Math.abs(point.clientY-previousTap.y)<=18){
+    return true;
+  }
   st.screen=lid;
   dispatch();
+  // Clearing a number also changes the action at that spot to deleting the previous one.
+  if(touch&&(lid!==st.screen||(lid==='custom'&&code==='T_UNDO'))){
+    st.transitionTap={layer:st.screen,time:now,x:point.clientX,y:point.clientY};
+  }
 }
 paint();
 return true;

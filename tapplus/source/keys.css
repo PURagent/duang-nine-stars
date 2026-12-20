@@ -1,3 +1,8 @@
+.kmw-keyboard-tap_plus #default-K_SPACE .kmw-spacebar-caption {color:inherit !important;opacity:1 !important}
+@media (prefers-color-scheme: light) {
+  .kmw-keyboard-tap_plus .kmw-key.kmw-key-special,
+  .kmw-keyboard-tap_plus .kmw-key.kmw-key-shift {color:#111827 !important}
+}
 .kmw-keyboard-tap_plus .kmw-key[data-tp="main"],
 .kmw-keyboard-tap_plus .kmw-key[id$="-T_ADD"],
 .kmw-keyboard-tap_plus #settings-K_ENTER,
@@ -13,9 +18,13 @@
 .kmw-keyboard-tap_plus #custom-K_ENTER .kmw-key-text,
 .kmw-keyboard-tap_plus .kmw-key[id$="-T_FINISH"] .kmw-key-text,
 .kmw-keyboard-tap_plus .kmw-key[id$="-T_REMOVE"] .kmw-key-text {color:white !important;font-weight:600}
-.kmw-keyboard-tap_plus .kmw-key[data-tp="muted"] .kmw-key-text {opacity:.5}
-.kmw-keyboard-tap_plus .kmw-key[data-tp="warn"] .kmw-key-text {color:#ba2831 !important}
+.kmw-keyboard-tap_plus .kmw-key[data-tp="word"] .kmw-key-text,
+.kmw-keyboard-tap_plus .kmw-key[data-tp="amount"] .kmw-key-text {font-weight:600;font-variant-numeric:tabular-nums}
+.kmw-keyboard-tap_plus .kmw-key[data-tp="muted"] .kmw-key-text {opacity:.7}
+.kmw-keyboard-tap_plus .kmw-key[data-tp="warn"] {background:#ffe6e8 !important}
+.kmw-keyboard-tap_plus .kmw-key[data-tp="warn"] .kmw-key-text {color:#8a1625 !important}
 @media (prefers-color-scheme: dark) {
-  .kmw-keyboard-tap_plus .kmw-key[data-tp="warn"] .kmw-key-text {color:#ffb5b5 !important}
+  .kmw-keyboard-tap_plus .kmw-key[data-tp="warn"] {background:#51252b !important}
+  .kmw-keyboard-tap_plus .kmw-key[data-tp="warn"] .kmw-key-text {color:#ffced2 !important}
 }
 .kmw-keyboard-tap_plus .kmw-key.kmw-key-touched {filter:brightness(.84)}
