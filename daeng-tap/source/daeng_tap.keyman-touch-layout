@@ -1,0 +1,334 @@
+{
+  "phone": {
+    "layer": [
+      {
+        "id": "default",
+        "row": [
+          {
+            "id": 1,
+            "key": [
+              {
+                "id": "T_RED",
+                "text": "ด",
+                "width": "520",
+                "nextlayer": "numbers",
+                "fontsize": "1.65em"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "key": [
+              {
+                "id": "K_LOPT",
+                "text": "*Menu*",
+                "sp": "1",
+                "width": "100"
+              },
+              {
+                "id": "K_SPACE",
+                "text": "เว้นวรรค",
+                "width": "205",
+                "fontsize": "0.85em"
+              },
+              {
+                "id": "K_BKSP",
+                "text": "*BkSp*",
+                "sp": "1",
+                "width": "100"
+              },
+              {
+                "id": "K_ENTER",
+                "text": "*Enter*",
+                "sp": "1",
+                "width": "100"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "numbers",
+        "row": [
+          {
+            "id": 1,
+            "key": [
+              {
+                "id": "T_N100",
+                "text": "100",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N200",
+                "text": "200",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N300",
+                "text": "300",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N400",
+                "text": "400",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N500",
+                "text": "500",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "key": [
+              {
+                "id": "T_N600",
+                "text": "600",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N700",
+                "text": "700",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N800",
+                "text": "800",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N900",
+                "text": "900",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N1000",
+                "text": "1000",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "key": [
+              {
+                "id": "K_LOPT",
+                "text": "*Menu*",
+                "sp": "1",
+                "width": "100"
+              },
+              {
+                "id": "T_HOME",
+                "text": "กลับหน้าแรก",
+                "nextlayer": "default",
+                "width": "205",
+                "sp": "1",
+                "fontsize": "0.86em"
+              },
+              {
+                "id": "K_BKSP",
+                "text": "*BkSp*",
+                "sp": "1",
+                "width": "100"
+              },
+              {
+                "id": "K_ENTER",
+                "text": "*Enter*",
+                "sp": "1",
+                "width": "100"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tablet": {
+    "layer": [
+      {
+        "id": "default",
+        "row": [
+          {
+            "id": 1,
+            "key": [
+              {
+                "id": "T_RED",
+                "text": "ด",
+                "width": "520",
+                "nextlayer": "numbers",
+                "fontsize": "1.65em"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "key": [
+              {
+                "id": "K_LOPT",
+                "text": "*Menu*",
+                "sp": "1",
+                "width": "100"
+              },
+              {
+                "id": "K_SPACE",
+                "text": "เว้นวรรค",
+                "width": "205",
+                "fontsize": "0.85em"
+              },
+              {
+                "id": "K_BKSP",
+                "text": "*BkSp*",
+                "sp": "1",
+                "width": "100"
+              },
+              {
+                "id": "K_ENTER",
+                "text": "*Enter*",
+                "sp": "1",
+                "width": "100"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "numbers",
+        "row": [
+          {
+            "id": 1,
+            "key": [
+              {
+                "id": "T_N100",
+                "text": "100",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N200",
+                "text": "200",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N300",
+                "text": "300",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N400",
+                "text": "400",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N500",
+                "text": "500",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "key": [
+              {
+                "id": "T_N600",
+                "text": "600",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N700",
+                "text": "700",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N800",
+                "text": "800",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N900",
+                "text": "900",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              },
+              {
+                "id": "T_N1000",
+                "text": "1000",
+                "nextlayer": "default",
+                "width": "100",
+                "fontsize": "1.02em"
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "key": [
+              {
+                "id": "K_LOPT",
+                "text": "*Menu*",
+                "sp": "1",
+                "width": "100"
+              },
+              {
+                "id": "T_HOME",
+                "text": "กลับหน้าแรก",
+                "nextlayer": "default",
+                "width": "205",
+                "sp": "1",
+                "fontsize": "0.86em"
+              },
+              {
+                "id": "K_BKSP",
+                "text": "*BkSp*",
+                "sp": "1",
+                "width": "100"
+              },
+              {
+                "id": "K_ENTER",
+                "text": "*Enter*",
+                "sp": "1",
+                "width": "100"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

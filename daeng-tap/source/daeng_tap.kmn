@@ -1,0 +1,23 @@
+c Thai shortcut pad for touch devices.
+store(&VERSION) '15.0'
+store(&KEYBOARDVERSION) '1.0'
+store(&NAME) 'แดง • 100–1000'
+store(&TARGETS) 'mobile'
+store(&LAYOUTFILE) 'daeng_tap.keyman-touch-layout'
+store(&KMW_EMBEDCSS) 'keys.css'
+
+begin Unicode > use(main)
+
+group(main) using keys
+  + [T_RED] > 'แดง'
+  + [T_N100] > ' 100'
+  + [T_N200] > ' 200'
+  + [T_N300] > ' 300'
+  + [T_N400] > ' 400'
+  + [T_N500] > ' 500'
+  + [T_N600] > ' 600'
+  + [T_N700] > ' 700'
+  + [T_N800] > ' 800'
+  + [T_N900] > ' 900'
+  + [T_N1000] > ' 1000'
+  + [T_HOME] > nul

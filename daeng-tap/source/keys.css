@@ -1,0 +1,7 @@
+.kmw-key[id$="-T_RED"] {
+  background: #B51F37 !important;
+  border-color: #9A1A2E !important;
+  color: #FFFFFF !important;
+}
+.kmw-key[id$="-T_RED"] .kmw-key-text { color: #FFFFFF !important; }
+.kmw-key[id$="-T_RED"].kmw-key-touched { background: #84192C !important; }
