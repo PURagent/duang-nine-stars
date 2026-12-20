@@ -26,7 +26,7 @@ def slots(first):
     return [tap('WORD'+str(j),'ด' if j==0 else '＋',330,0,1.02) for j in range(first,first+3)]
 layer('default',
       [tap('PREV','‹',120,1,1.25),tap('PAGE','1 / 4',145,1,0.76),tap('NEXT','›',120,1,1.25),
-       tap('EDIT','จัดปุ่ม',245,1,.85),tap('ADD','＋ เพิ่มคำ',350,1,.9)],
+       tap('EDIT','แก้คำ/เลข',245,1,.85),tap('ADD','＋ เพิ่มคำ',350,1,.9)],
       slots(0),slots(3),
       [globe,tap('NUM','123',195,1),space,erase,enter])
 layer('place',
@@ -73,7 +73,7 @@ layer('pad',
 layout={'layer':layers}
 (out/'tap_plus.keyman-touch-layout').write_text(json.dumps({'phone':layout,'tablet':layout},ensure_ascii=False,indent=1),encoding='utf-8')
 head="""store(&VERSION) '15.0'
-store(&KEYBOARDVERSION) '2.1'
+store(&KEYBOARDVERSION) '2.2'
 store(&NAME) 'แตะพลัส'
 store(&TARGETS) 'mobile'
 store(&LAYOUTFILE) 'tap_plus.keyman-touch-layout'

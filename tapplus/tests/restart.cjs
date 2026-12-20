@@ -30,7 +30,7 @@ if(!phase){
     }
     try{
       assert.equal(k.meta.id,'tap_plus');
-      if(!pack)assert.equal(k.meta.version,'2.1');
+      if(!pack)assert.equal(k.meta.version,'2.2');
       k.context('เดิม ');
       if(phase==='create'){
         await press('ADD','ข','า','ว','ACCEPT','LABEL','ข','ACCEPT',

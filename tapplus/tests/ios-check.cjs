@@ -87,11 +87,18 @@ async function open(pack=join(__dirname,'../tap_plus.kmp'),device='iPhone',origi
     assert.equal(km.core.contextDevice.OS,'ios');
     assert.equal(km.core.contextDevice.formFactor,device==='iPhone'?'phone':'tablet');
     const keys=()=>km.osk.keyboardView.currentLayer.spec.row.flatMap(r=>r.key);
-    const tap=id=>{
+    const tap=(id,neighborId)=>{
       const view=km.osk.keyboardView;
       const key=keys().find(k=>id===k||id===k.id||id===k.text);
       assert(key,'Key '+id+' absent on '+view.layerId+' '+keys().map(k=>k.id).join(','));
-      view.raiseKeyEvent(view.keyEventFromSpec(key)); return pause(5);
+      const event=view.keyEventFromSpec(key);
+      if(neighborId){
+        const neighbor=keys().find(k=>neighborId===k.id||neighborId===k.text);
+        assert(neighbor,'Missing adjacent key '+neighborId);
+        event.keyDistribution=[{keySpec:key,p:0.9},{keySpec:neighbor,p:0.1}];
+      }
+      view.raiseKeyEvent(event);
+      return pause(5);
     };
     function context(text=output,sync=false,pos=Array.from(text).length,len=0){
       output=text; start=pos; end=pos+len;

@@ -1,6 +1,10 @@
 // Compiled as a Keyman IMX function. Only deliberate editor taps fill the draft.
 // No network, clipboard or host text reads. Only saved shortcuts are persisted.
 var api = KeymanWeb, kb = this, code = (e && e.kName) || '';
+// Keyman replays the tap and nearby keys against temporary targets for
+// autocorrection. Only the live target may change the editor or save buttons.
+var liveTarget = api.engine && api.engine.context;
+if (code && liveTarget && t !== liveTarget) return true;
 var lid = (e && e.kbdLayer) || 'default';
 // INCLUDE storage.js
 var defaults = ['100','200','300','400','500','600','700','800','900','1000'];
@@ -54,9 +58,9 @@ function draw(){
     }
     put(face,'PAGE',(st.page+1)+' / 4');
     if(face==='place') return;
-    put('default','EDIT',st.loading?'กำลังโหลด':st.edit?'เลือกปุ่ม':st.storageMessage||'จัดปุ่ม',
+    put('default','EDIT',st.loading?'…':st.edit?'เลือกปุ่ม':st.storageMessage||'แก้คำ/เลข',
         st.edit?'main':st.storageMessage==='รอบนี้'?'warn':'normal');
-    put('default','ADD',st.edit?'เสร็จ':'＋ เพิ่มคำ','main');
+    put('default','ADD',st.loading?'กำลังโหลด':st.edit?'เสร็จ':'＋ เพิ่มคำ','main');
   } else if (face==='numbers') {
     var nums=values(st.active);
     put(face,'CHOSEN',sliceLabel((st.active?st.active.word:'')+'  ·  เลือกเลข',21));
@@ -67,7 +71,7 @@ function draw(){
     put(face,'LABEL',it.label?'ป้าย · '+sliceLabel(it.label,7):'ตั้งชื่อปุ่ม');
     put(face,'WORD',sliceLabel(it.word||'พิมพ์คำ',17));
     put(face,'STEP','100–1000',it.mode==='step'?'main':'normal');
-    put(face,'CUSTOM',it.nums.length?'เลขเอง ('+it.nums.length+')':'ตั้งเลขเอง',it.mode==='custom'?'main':'normal');
+    put(face,'CUSTOM',it.nums.length?'แก้เลข ('+it.nums.length+')':'ตั้งเลขเอง',it.mode==='custom'?'main':'normal');
     put(face,'PLAIN','คำอย่างเดียว',it.mode==='plain'?'main':'normal');
     put(face,'GAP',it.gap?'เว้นวรรค ✓':'พิมพ์ติดกัน');
     put(face,'DELETE',st.slots[st.index]?'ลบปุ่ม':'ยกเลิก',st.slots[st.index]?'warn':'normal');
@@ -76,7 +80,8 @@ function draw(){
   } else if(face==='pad'){
     var editing=st.kind==='custom';
     var prev=editing?st.list.join(' · '):'';
-    var preview=editing?(prev?prev+'  |  ':'')+(st.buf||'…'):(st.buf||'ใส่ตัวเลข');
+    var preview=st.buf||'ใส่ตัวเลข';
+    if(prev)preview=prev+'  |  '+(st.buf||'…');
     put(face,'BUFFER',st.notice||sliceLabel(preview,17,true),st.notice?'warn':'normal');
     put(face,'ADDNUM',editing?'＋ เพิ่มเลข':'ใส่เลข',editing?'normal':'main');
     put(face,'UNDO',editing?'ลบล่าสุด':'ล้าง');

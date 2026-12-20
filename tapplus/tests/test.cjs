@@ -96,6 +96,51 @@ async function exercise(device) {
   } finally { await k.close(); }
 }
 
+// Real touch events include candidate keys. Run the SDK's candidate processing
+// without loading a language model or requesting suggestions from a worker.
+async function predictiveTouches() {
+  const k=await open(undefined,'iPhone','https://keyboard.test/');
+  const {label,check}=controls(k);
+  try {
+    k.context('เดิม ');
+    const processor=k.km.core.languageProcessor;
+    Object.defineProperty(processor,'isActive',{value:true});
+    processor.mayCorrect=true;
+    processor.predict=()=>null;
+    const tap=k.tap;
+    await tap('T_ADD','T_WORD2');
+    check('thai','เดิม ');
+    await tap('ข','จ');
+    assert.equal(label('FIELD'),'ข');
+    await tap('า','ส');
+    await tap('ว','ง');
+    assert.equal(label('FIELD'),'ขาว');
+    await tap('T_ACCEPT','ข');
+    assert.equal(label('WORD'),'ขาว');
+    await tap('T_LABEL','T_PLAIN');
+    await tap('ข','จ');
+    await tap('T_ACCEPT','ข');
+    await tap('T_CUSTOM','T_STEP');
+    await tap('2','7');
+    await tap('5','0');
+    assert.equal(label('BUFFER'),'25');
+    await tap('T_ADDNUM','8');
+    await tap('5','0');
+    await tap('0','5');
+    await tap('T_FINISH','5');
+    await tap('K_ENTER','T_LABEL');
+    check('default','เดิม ');
+    assert.equal(label('EDIT'),'บันทึกแล้ว');
+    assert.equal(label('WORD1'),'ข');
+    assert.equal(label('WORD2'),'＋');
+    await tap('T_WORD1','T_WORD4');
+    assert.deepEqual([0,1,2].map(i=>label('AMT'+i)),['25','50','–']);
+    await tap('T_AMT1','T_AMT0');
+    check('default','เดิม ขาว 50');
+    console.log('PASS predictive touches, one shortcut and one number per tap');
+  } finally {await k.close();}
+}
+
 // A mock store checks save and reload logic independently of WKWebView's storage policy.
 async function persistence() {
   const saved = new Map();
@@ -105,13 +150,21 @@ async function persistence() {
     }}));
   let k=await reopen();
   try {
-    await controls(k).press('ADD','ช','า','ACCEPT','CUSTOM','9','9','FINISH','K_ENTER');
+    const {press,check}=controls(k);
+    await press('EDIT','WORD0','CUSTOM','2','5','ADDNUM','5','0','FINISH','K_ENTER');
+    await press('ADD','ช','า','ACCEPT','CUSTOM','9','9','FINISH','K_ENTER');
+    check('default','');
     assert.equal(saved.size,1);
   } finally {await k.close();}
   k=await reopen();
   try {
     const {press,check,label}=controls(k);
     assert.equal(label('WORD1'),'ชา');
+    await press('WORD0');
+    assert.deepEqual([0,1,2].map(i=>label('AMT'+i)),['25','50','–']);
+    await press('AMT0');
+    check('default','แดง 25');
+    k.context('');
     await press('WORD1','AMT0');
     check('default','ชา 99');
     console.log('PASS reload with mock storage');
@@ -119,6 +172,7 @@ async function persistence() {
 }
 
 (async()=>{
+  await predictiveTouches();
   for (const device of ['iPhone','iPad']) await exercise(device);
   await persistence();
 })().catch(error=>{console.error(error);process.exitCode=1});
