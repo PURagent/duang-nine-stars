@@ -30,11 +30,13 @@ if(!phase){
     }
     try{
       assert.equal(k.meta.id,'tap_plus');
-      if(!pack)assert.equal(k.meta.version,'2.2');
+      if(!pack)assert.equal(k.meta.version,'2.3');
       k.context('เดิม ');
       if(phase==='create'){
-        await press('ADD','ข','า','ว','ACCEPT','LABEL','ข','ACCEPT',
-                    'CUSTOM','2','5','ADDNUM','5','0','FINISH','K_ENTER');
+        await press('ADD','ข','า','ว','K_ENTER','LABEL','ข','K_ENTER',
+                    'CUSTOM','2','5','ADDNUM','5','0');
+        if(k.layer==='pad')await press('FINISH'); // 2.0–2.2 returned to settings before saving.
+        await press('K_ENTER');
         assert.equal(k.value,'เดิม ');
         assert.equal(label('WORD1'),'ข');
       }else if(phase==='edit'){
@@ -44,6 +46,9 @@ if(!phase){
         await press('EDIT','WORD1','GAP','K_ENTER');
         assert.equal(label('EDIT'),'บันทึกแล้ว');
         // Simulate the host disappearing during another, unconfirmed edit.
+        const deadline=Date.now()+3000;
+        while(label('EDIT')==='บันทึกแล้ว' && Date.now()<deadline)await k.pause(25);
+        assert.equal(label('EDIT'),'แก้คำ/เลข');
         await press('EDIT','WORD1','WORD','ก');
         assert.equal(k.layer,'thai');
         assert.equal(k.value,'เดิม ขาว 50');

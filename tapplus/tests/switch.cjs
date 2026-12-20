@@ -25,7 +25,7 @@ const open=require('./ios-check.cjs');
     const deadline=Date.now()+3000;
     while(addLabel()!=='＋ เพิ่มคำ' && Date.now()<deadline)await k.pause(20);
     assert.equal(addLabel(),'＋ เพิ่มคำ');
-    for(const key of ['T_ADD','ข','า','ว','T_ACCEPT','T_CUSTOM','5','0','T_FINISH','K_ENTER'])await k.tap(key);
+    for(const key of ['T_ADD','ข','า','ว','T_CUSTOM','5','0','K_ENTER'])await k.tap(key);
     await k.pause(100);
     assert.equal(k.value,'');
     for(let round=0;round<2;round++){

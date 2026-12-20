@@ -48,7 +48,7 @@ async function interruptedRestore() {
   const db = new IDBFactory();
   await session(null,db,async ({tap,expect,untouched})=>{
     await expect('WORD1','＋');
-    await tap('WORD1','ข','า','ว','ACCEPT','CUSTOM','2','5','FINISH','K_ENTER');
+    await tap('WORD1','ข','า','ว','CUSTOM','2','5','K_ENTER');
     await expect('WORD1','ขาว');
     untouched();
   });
@@ -59,7 +59,7 @@ async function interruptedRestore() {
   }};
   await session(null,recovering,async ({tap,expect,untouched})=>{
     await expect('WORD1','＋');
-    await tap('WORD2','ช','า','ACCEPT','PLAIN');
+    await tap('WORD2','ช','า','K_ENTER','PLAIN');
     blocked = false;
     await tap('K_ENTER');
     await expect('WORD2','ชา');
@@ -77,9 +77,9 @@ async function interruptedRestore() {
 async function independentEdits() {
   const map = new Map();
   await session(map,null,async first=>{
-    await first.tap('WORD1','ช','า','ACCEPT','PLAIN');
+    await first.tap('WORD1','ช','า','K_ENTER','PLAIN');
     await session(map,null,async second=>{
-      await second.tap('WORD2','ข','า','ว','ACCEPT','PLAIN','K_ENTER');
+      await second.tap('WORD2','ข','า','ว','K_ENTER','PLAIN','K_ENTER');
       await second.expect('WORD2','ขาว');
       second.untouched();
     });
@@ -98,8 +98,8 @@ async function independentEdits() {
 async function run() {
   await session(local,idb,async ({tap,expect,untouched})=>{
     await expect('WORD0','ก');
-    await tap('ADD','ช','า','ACCEPT','LABEL','ช','ACCEPT',
-      'CUSTOM','0','2','5','ADDNUM','5','0','FINISH','GAP','K_ENTER');
+    await tap('ADD','ช','า','K_ENTER','LABEL','ช','K_ENTER',
+      'CUSTOM','0','2','5','ADDNUM','5','0','GAP','K_ENTER');
     await expect('WORD1','ช');
     untouched();
   });
@@ -146,7 +146,7 @@ async function run() {
     });
   }
   await session(null,null,async ({tap,expect,untouched})=>{
-    await tap('ADD','ช','า','ACCEPT','PLAIN','K_ENTER');
+    await tap('ADD','ช','า','K_ENTER','PLAIN','K_ENTER');
     await expect('EDIT','รอบนี้');
     await expect('WORD1','ชา');
     untouched();

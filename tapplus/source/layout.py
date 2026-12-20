@@ -40,13 +40,15 @@ def amounts(first):
 layer('numbers',
       [tap('CHOSEN','เลือกตัวเลข',644,1,.85),tap('ONLY','เฉพาะคำ',341,1,.85)],
       amounts(0),amounts(5),
-      [globe,tap('MANUAL','ใส่เลขเอง',290,1,.86),tap('HOME','หน้าแรก',280,1,.82),erase,enter])
+      [globe,tap('MANUAL','ใส่เลขครั้งนี้',330,1,.79),tap('HOME','หน้าแรก',240,1,.82),erase,enter])
+# Align Save with the status key on the home layer, away from Next and Enter.
+save=button('K_ENTER','บันทึก',245,1,.9)
+gap=tap('GAP','เว้นวรรค',325,1,.8)
 layer('settings',
-      [button('K_BKSP','ยกเลิก',210,1,.8),tap('DETAIL','ตั้งค่าปุ่ม',503,1,.82),
-       button('K_ENTER','บันทึก',260,1,.95)],
+      [button('K_BKSP','ยกเลิก',395,1,.8),save,tap('DETAIL','ตั้งค่าปุ่ม',350,1,.82)],
       [tap('WORD','คำ',585,0,.87),tap('LABEL','ป้าย',400,0,.86)],
       [tap('STEP','100–1000',340,0,.83),tap('CUSTOM','ตั้งเลขเอง',330,0,.84),tap('PLAIN','คำอย่างเดียว',305,0,.8)],
-      [globe,tap('GAP','เว้นวรรค',325,1,.8),tap('MOVE','ย้ายปุ่ม',265,1,.84),tap('DELETE','ลบปุ่ม',252,1,.8)])
+      [globe,gap,tap('MOVE','ย้ายปุ่ม',265,1,.84),tap('DELETE','ลบปุ่ม',252,1,.8)])
 layer('confirm',[tap('QUESTION','ยืนยันการลบปุ่มนี้',1000,1,.89)],
       [tap('RETAIN','เก็บไว้',495),tap('REMOVE','ลบปุ่ม',495)],[globe,back,erase,done])
 thai=['ๅ/-ภถุึคตจขช','ๆไำพะัีรนยบลฃ','ฟหกดเ้่าสวง','ผปแอิืทมใฝ']
@@ -59,21 +61,26 @@ for lid,keys in [('thai',thai),('thaiupper',thai2),('en',english),('enupper',[s.
     controls=[globe,tap('SHIFT','⇧' if lid not in ('enupper','thaiupper') else '⇧•',125,1),
               tap('LANG','ABC' if isThai else 'ไทย',165,1,.85),
               tap('SYM','123' if lid!='sym' else 'ABC',135,1,.85),
-              tap('BLANK','วรรค',235,0,.74),erase,done]
+              tap('BLANK','วรรค',175,0,.74),erase,tap('CUSTOM','ตั้งเลขเอง',265,1,.72)]
     charRows=[chars(s) for s in keys]
     for row in charRows:
         for k in row:k['width']=str(int(1120/len(row)-5))
-    layer(lid,[tap('ESC','กลับ',200,1,.86),tap('FIELD','พิมพ์คำ',650,0,.88),tap('ACCEPT','ต่อไป',250,1,.84)],*charRows,controls)
+    layer(lid,[tap('ESC','กลับ',200,1,.86),tap('FIELD','พิมพ์คำ',650,0,.88),button('K_ENTER','ต่อไป',250,1,.84)],*charRows,controls)
 def digits(first):
     return [tap('DIG'+str(i%10),str(i%10),195,0,1.05) for i in range(first,first+5)]
-layer('pad',
-      [back,tap('BUFFER','ใส่ตัวเลข',534,0,.87),tap('FINISH','เสร็จ',245,1,.88)],
+layer('custom',
+      [tap('BACK','‹ แก้คำ/ป้าย',395,1,.82),save,tap('DETAIL','ชุดเลข',350,1,.82)],
+      [tap('BUFFER','ใส่ตัวเลข',692,0,.85),tap('ADDNUM','＋ เพิ่มเลข',298,1,.84)],
       digits(1),digits(6),
-      [globe,tap('UNDO','ลบล่าสุด',236,1,.79),tap('ADDNUM','＋ เพิ่มเลข',292,1,.84),erase,done])
+      [globe,gap,tap('UNDO','ลบล่าสุด',300,1,.82),button('K_BKSP','*BkSp*',210,1)])
+layer('pad',
+      [back,tap('BUFFER','ใส่ตัวเลข',534,0,.87),tap('FINISH','ใส่เลข',245,1,.88)],
+      digits(1),digits(6),
+      [globe,tap('UNDO','ล้าง',354,1,.79),button('K_BKSP','*BkSp*',235,1),done])
 layout={'layer':layers}
 (out/'tap_plus.keyman-touch-layout').write_text(json.dumps({'phone':layout,'tablet':layout},ensure_ascii=False,indent=1),encoding='utf-8')
 head="""store(&VERSION) '15.0'
-store(&KEYBOARDVERSION) '2.2'
+store(&KEYBOARDVERSION) '2.3'
 store(&NAME) 'แตะพลัส'
 store(&TARGETS) 'mobile'
 store(&LAYOUTFILE) 'tap_plus.keyman-touch-layout'

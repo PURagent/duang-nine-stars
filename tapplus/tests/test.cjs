@@ -43,10 +43,10 @@ async function exercise(device) {
     // A draft must stay inside the keyboard, including backspace and return.
     k.context('ข้อความเดิม');
     const before=k.events.length;
-    await press('ADD','ข','า','K_BKSP','า','ว','K_ENTER','LABEL','ข','ACCEPT');
+    await press('ADD','ข','า','K_BKSP','า','ว','K_ENTER','DETAIL');
     check('settings','ข้อความเดิม');
     assert.equal(label('WORD'),'ขาว');
-    await press('CUSTOM','2','5','ADDNUM','5','0','FINISH','GAP','K_ENTER');
+    await press('LABEL','ข','CUSTOM','2','5','ADDNUM','5','0','GAP','K_ENTER');
     check('default','ข้อความเดิม');
     assert.equal(k.events.length,before);
     assert.equal(label('WORD1'),'ข');
@@ -60,14 +60,14 @@ async function exercise(device) {
     check('default','ข้อความเดิมขาว50');
 
     k.context('');
-    await press('EDIT','WORD1','WORD','K_BKSP','ย','ACCEPT','PLAIN','K_ENTER','WORD1');
+    await press('EDIT','WORD1','WORD','K_BKSP','ย','K_ENTER','PLAIN','K_ENTER','WORD1');
     check('default','ขาย');
     await press('EDIT','WORD1','DELETE','RETAIN','K_BKSP','WORD1');
     check('default','ขายขาย');
     await press('EDIT','WORD1','DELETE','REMOVE');
     check('default','ขายขาย');
     assert.equal(label('WORD1'),'＋');
-    await press('NEXT','WORD0','ด','ACCEPT','PLAIN','K_ENTER','PREV');
+    await press('NEXT','WORD0','ด','K_ENTER','PLAIN','K_ENTER','PREV');
     assert.equal(label('WORD0'),'ด');
     await press('NEXT','WORD0');
     check('default','ขายขายด');
@@ -84,13 +84,13 @@ async function exercise(device) {
     await press('PREV');
     assert.equal(label('WORD0'),'＋');
     k.context('ทดสอบ ');
-    await press('WORD1','SHIFT','ฉ','K_BKSP','LANG','SHIFT','A','b','BLANK','SYM','1','ACCEPT');
+    await press('WORD1','SHIFT','ฉ','K_BKSP','LANG','SHIFT','A','b','BLANK','SYM','1','K_ENTER');
     assert.equal(label('WORD'),'Ab 1');
     await press('PLAIN','K_ENTER','WORD1');
     check('default','ทดสอบ Ab 1');
-    await press('EDIT','WORD1','CUSTOM','7','ADDNUM','7','FINISH');
+    await press('EDIT','WORD1','CUSTOM','7','ADDNUM','7','K_ENTER');
     assert.equal(label('BUFFER'),'เลขซ้ำ');
-    await press('K_BKSP','UNDO','6','FINISH','K_ENTER','K_SPACE','WORD1','AMT0');
+    await press('K_BKSP','UNDO','6','K_ENTER','K_SPACE','WORD1','AMT0');
     check('default','ทดสอบ Ab 1 Ab 1 6');
     console.log('PASS',device,'amounts, manual input, Thai shortcuts, custom numbers, edit, delete, move and swap');
   } finally { await k.close(); }
@@ -115,11 +115,11 @@ async function predictiveTouches() {
     await tap('า','ส');
     await tap('ว','ง');
     assert.equal(label('FIELD'),'ขาว');
-    await tap('T_ACCEPT','ข');
+    await tap('K_ENTER','ข');
     assert.equal(label('WORD'),'ขาว');
     await tap('T_LABEL','T_PLAIN');
     await tap('ข','จ');
-    await tap('T_ACCEPT','ข');
+    await tap('K_ENTER','ข');
     await tap('T_CUSTOM','T_STEP');
     await tap('2','7');
     await tap('5','0');
@@ -127,8 +127,8 @@ async function predictiveTouches() {
     await tap('T_ADDNUM','8');
     await tap('5','0');
     await tap('0','5');
-    await tap('T_FINISH','5');
-    await tap('K_ENTER','T_LABEL');
+    await tap('K_ENTER','T_DETAIL');
+    await tap('T_EDIT','T_ADD');
     check('default','เดิม ');
     assert.equal(label('EDIT'),'บันทึกแล้ว');
     assert.equal(label('WORD1'),'ข');
@@ -150,9 +150,22 @@ async function persistence() {
     }}));
   let k=await reopen();
   try {
-    const {press,check}=controls(k);
-    await press('EDIT','WORD0','CUSTOM','2','5','ADDNUM','5','0','FINISH','K_ENTER');
-    await press('ADD','ช','า','ACCEPT','CUSTOM','9','9','FINISH','K_ENTER');
+    const {press,check,label}=controls(k);
+    await press('ADD','CUSTOM');
+    assert.equal(label('FIELD'),'ใส่คำก่อน');
+    await press('ช','า','CUSTOM','K_ENTER');
+    check('custom','');
+    assert.equal(label('BUFFER'),'ใส่ตัวเลขก่อน');
+    await press('2','5','ADDNUM','5','0','BACK');
+    check('settings','');
+    assert.equal(label('CUSTOM'),'แก้เลข (2)');
+    await press('CUSTOM');
+    assert.match(label('BUFFER'),/25 · 50/);
+    await press('BACK','K_BKSP');
+    assert.equal(saved.size,0);
+    await press('EDIT','WORD0','CUSTOM','2','5','ADDNUM','5','0','ADDNUM','K_ENTER');
+    check('default','');
+    await press('ADD','ช','า','CUSTOM','9','9','K_ENTER');
     check('default','');
     assert.equal(saved.size,1);
   } finally {await k.close();}
